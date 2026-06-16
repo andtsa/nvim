@@ -1,6 +1,8 @@
 return {
     'everviolet/nvim',
-    name = 'evergarden',
+    name     = 'evergarden',
+    lazy     = false,
+    priority = 1000,
     opts = {
         theme = {
             variant = 'fall', -- 'winter'|'fall'|'spring'|'summer'

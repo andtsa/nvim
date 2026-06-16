@@ -3,6 +3,8 @@ vim.print(vim.g.neovide_version)
 -- Put anything you want to happen only in Neovide here
 vim.o.guifont = "FiraCode Nerd Font Mono,SF Mono Nerd Font,Menlo:h12"
 
+vim.g.neovide_theme = "auto"
+
 -- vim.g.neovide_text_gamma = 0.0
 -- vim.g.neovide_text_contrast = 0.5
 

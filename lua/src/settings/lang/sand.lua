@@ -18,6 +18,11 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
     callback = function()
         vim.treesitter.start()
 
+        -- treesitter-based indentation (reads queries/sand/indents.scm).
+        -- On nvim-treesitter `main` this is opt-in per buffer; it is NOT enabled
+        -- by vim.treesitter.start() (which only sets up highlighting).
+        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+
         -- vim.lsp.start({
         --     name = "sand",
         --     cmd = { "/Users/andtsa/proj/sand/target/debug/lsp" },

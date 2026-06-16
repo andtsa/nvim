@@ -12,8 +12,8 @@ require("core")
 -- load lazy.nvim
 require("core.lazy")
 
--- set colourcheme
-vim.cmd("colorscheme cyberdream")
+-- set colourscheme based on time of day (configure in lua/core/theme_schedule.lua)
+require("core.theme_schedule").apply()
 
 -- run all own code after plugins are loaded
 require("src")

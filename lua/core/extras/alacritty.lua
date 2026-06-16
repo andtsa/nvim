@@ -1,30 +1,21 @@
-vim.api.nvim_create_autocmd("User", {
-    pattern = "VeryLazy",
-    callback = function()
-        print("[auto detecting theme]")
-        -- Read ~/.config/alacritty/alacritty.toml
-        local path = vim.fn.expand("~/.config/alacritty/alacritty.toml")
-        local file = io.open(path, "r")
-        if not file then
-            vim.notify("Failed to open alacritty.toml", vim.log.levels.WARN)
-            return
-        end
+-- alacritty terminal helpers
 
-        local is_light = false
-        for line in file:lines() do
-            if line:match("#%s*THEME%s*=%s*LIGHT") then
-                is_light = true
-                break
-            end
-        end
-        file:close()
+local M = {}
 
-        -- Always toggle if theme is light
-        if is_light then
-            vim.o.background = "light"
-            vim.cmd("CyberdreamToggleMode")
-        else
-            vim.o.background = "dark"
+-- Returns true if alacritty.toml marks the terminal theme as light,
+-- false if dark, nil if the config can't be read.
+function M.is_light()
+    local f = io.open(vim.fn.expand("~/.config/alacritty/alacritty.toml"), "r")
+    if not f then return nil end
+    local light = false
+    for line in f:lines() do
+        if line:match("#%s*THEME%s*=%s*LIGHT") then
+            light = true
+            break
         end
-    end,
-})
+    end
+    f:close()
+    return light
+end
+
+return M

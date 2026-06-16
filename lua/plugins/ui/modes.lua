@@ -33,7 +33,7 @@ return {
                 bg = "", -- Optional bg param, defaults to Normal hl group
                 copy = "#fcc959",
                 delete = "#ff6c9a",
-                insert = "#68afbf", -- "#32fa8a", -- "#78ccc5",
+                insert = "#60a0b0", -- "#32fa8a", -- "#78ccc5",
                 visual = "#faafff",
             }
         end

@@ -16,7 +16,6 @@ return {
         local art_filepath = vim.fn.stdpath('config') .. '/lua/core/artworks/planet.txt'
         dashboard.section.header.val = read_art_file(art_filepath)
 
-        vim.api.nvim_set_hl(0, 'DashboardHeader', { fg = "#ffc080" })
         dashboard.section.header.opts = {
             position = "center",
             hl = "DashboardHeader"
