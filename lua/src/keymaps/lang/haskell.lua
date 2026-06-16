@@ -1,0 +1,37 @@
+-- haskell keymaps
+
+
+-- todo:
+-- - fix haskell installation
+-- - fix plugin compatibility
+-- - find available keymaps
+-- - uncomment these
+--
+--
+-- -- haskell.lua
+--
+-- -- haskell-language-server relies heavily on codeLenses,
+-- -- so auto-refresh (see advanced configuration) is enabled by default
+-- vim.keymap.set("n", "<space>l", vim.lsp.codelens.run,
+--     { unique = true, noremap = true, silent = false, desc = "open lsp code lens" })
+--
+-- -- TODO:
+-- -- -- Hoogle search for the type signature of the definition under the cursor
+-- -- vim.keymap.set("n", "<leader>hs", "<cmd>Telescope ht hoogle_signature<CR>",
+-- --     { unique = true, noremap = true, silent = false, desc = "hoogle search" })
+--
+-- -- Evaluate all code snippets
+-- -- vim.keymap.set("n", "<leader>he", "<cmd>Hls evalAll<CR>",
+-- --     { unique = true, noremap = true, silent = false, desc = "evaluate all code snippets" })
+--
+-- -- TODO:
+-- -- -- Toggle a GHCi repl for the current package
+-- -- vim.keymap.set("n", "<leader>hrp", "<cmd>Haskell repl toggle<CR>",
+-- --     { unique = true, noremap = true, silent = false, desc = "toggle a ghci repl for current package" })
+--
+-- -- Toggle a GHCi repl for the current buffer
+-- -- vim.keymap.set("n", "<leader>hrb", "<cmd>Haskell repl toggle %<CR>",
+-- --     { unique = true, noremap = true, silent = false, desc = "toggle ghci repl for current buffer" })
+--
+-- -- vim.keymap.set("n", "<leader>hrq", "<cmd>Haskell repl quit<CR>",
+-- --     { unique = true, noremap = true, silent = false, desc = "quit the ghci repl" })

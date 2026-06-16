@@ -1,0 +1,8 @@
+-- todo: check todo in kemaps/lang/haskell
+-- vim.cmd([[
+--   augroup HaskellConceal
+--     autocmd!
+--     autocmd FileType hs setlocal conceallevel=2
+--     autocmd FileType hs syntax match hsLambda "\\" conceal cchar=λ
+--   augroup END
+-- ]])

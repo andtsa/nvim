@@ -1,0 +1,44 @@
+-- abandoned formating command
+--
+-- todo: migrate these to a universal formatter
+--
+-- the difference between this command and lsp format:
+-- - bib files dont have a formatter set,
+--   see ~/Automator/run/src/bibfmt.sh
+--   for how to format them
+-- - `run fmt` for rust uses nightly rust,
+--   because some essential formatting options
+--   arent yet supported on stable
+--
+--
+-- -- not plugin. run fmt
+-- local fmt_opts = {
+--     silent  = false,
+--     noremap = true,
+--     unique  = true,
+--     desc    = "run formatter based on filetype",
+-- }
+--
+-- vim.keymap.set("n", "<leader>fmt", function()
+--     -- save the file first
+--     vim.cmd("w")
+--
+--     -- get the file’s full path and extension
+--     local fullpath = vim.fn.expand("%:p")
+--     local ext      = vim.fn.expand("%:e")
+--     local par_dir  = vim.fn.expand("%:h")
+--
+--     if ext == "rs" then
+--         -- for Rust files
+--         vim.cmd("!cd " .. vim.fn.shellescape(par_dir) .. " && run fmt")
+--     elseif ext == "bib" then
+--         -- for BibTeX files: pass the full .bib path
+--         vim.cmd("!run bibfmt " .. vim.fn.shellescape(fullpath))
+--     else
+--         vim.notify("No formatter configured for *." .. ext, vim.log.levels.WARN)
+--         return
+--     end
+--
+--     -- reload the buffer so you see changes
+--     vim.cmd("e %")
+-- end, fmt_opts)

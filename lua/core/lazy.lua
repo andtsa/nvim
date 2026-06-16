@@ -14,8 +14,19 @@ if not vim.loop.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
--- load plugins from each lua file in nvim/lua/plugins/*.lua
-require("lazy").setup("plugins", {
+-- load plugins from each lua file in nvim/lua/plugins/**/*.lua
+local function get_plugin_specs()
+    local specs = { { import = "plugins" } }
+    local plugin_dir = vim.fn.stdpath("config") .. "/lua/plugins/"
+    for _, entry in ipairs(vim.fn.readdir(plugin_dir)) do
+        if vim.fn.isdirectory(plugin_dir .. entry) == 1 then
+            table.insert(specs, { import = "plugins." .. entry })
+        end
+    end
+    return specs
+end
+
+require("lazy").setup(get_plugin_specs(), {
     change_detection = { notify = true }
 })
 

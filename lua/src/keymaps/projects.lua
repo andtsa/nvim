@@ -1,0 +1,14 @@
+-- for managing and navigating projects
+
+-- todo: migrate to fzf-lua commands,
+-- decide if i want to keep these at all
+--
+-- -- -- project explorer .lua ------------------
+-- -- -----------------------------------------------------------
+-- --
+-- vim.keymap.set("n", "<leader>fv", "<C-f>",
+--     { unique = true, noremap = true, silent = false, desc = "view only fav projects" })
+-- vim.keymap.set("n", "<leader>fa", "<C-A-f>",
+--     { unique = true, noremap = true, silent = false, desc = "add project to favs" })
+-- vim.keymap.set("n", "<leader>fs", "<C-a>",
+--     { unique = true, noremap = true, silent = false, desc = "add new project" })
