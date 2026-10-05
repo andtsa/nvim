@@ -1,9 +1,10 @@
 local M = {}
 
-local script = vim.fn.stdpath("config") .. "/lua/scripts/fzf-cd.sh"
+local cd_script = vim.fn.stdpath("config") .. "/lua/scripts/fzf-cd.sh"
+local project_script = vim.fn.stdpath("config") .. "/lua/scripts/fzf-projects.sh"
 
 local function fd_cmd(root, depth)
-    return string.format("%s %s %s", script, vim.fn.shellescape(root), depth or "")
+    return string.format("%s %s %s", cd_script, vim.fn.shellescape(root), depth or "")
 end
 
 local function cd_action()
@@ -32,20 +33,20 @@ end
 function M.pick_project()
     local roots = {
         "~/proj", "~/uni", "~/loop", "~/.config",
-        "~/chess", "~/Documents/notes",
+        "~/chess", "~/Documents/notes", "~/uni/hackinglab/",
     }
-    local cmds = {}
+    local args = {}
     for _, p in ipairs(roots) do
         local expanded = vim.fn.expand(p)
         if vim.fn.isdirectory(expanded) == 1 then
-            table.insert(cmds, fd_cmd(expanded, 1))
+            table.insert(args, vim.fn.shellescape(expanded))
         end
     end
-    if #cmds == 0 then
+    if #args == 0 then
         vim.notify("No project paths found", vim.log.levels.WARN)
         return
     end
-    require("fzf-lua").fzf_exec(table.concat(cmds, " ; "), {
+    require("fzf-lua").fzf_exec(project_script .. " " .. table.concat(args, " "), {
         prompt    = "Project> ",
         previewer = false,
         fzf_opts  = { ["--no-multi"] = true },

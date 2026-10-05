@@ -11,6 +11,7 @@ vim.keymap.set("n", "fc", fzf.grep_cword, { desc = "Grep word under cursor" })
 vim.keymap.set("v", "fc", fzf.grep_visual, { desc = "Grep selection" })
 vim.keymap.set("v", "fs", fzf.grep_visual, { desc = "Grep selection" })
 vim.keymap.set("n", "ft", "<cmd>TodoFzfLua<cr>", { desc = "Find todos" })
+vim.keymap.set("n", "fj", fzf.jumps, { desc = "Position jumps (<C-o>/<C-p>)" })
 
 -- directory navigation
 vim.keymap.set("n", "<leader>cd", cmds.pick_cd, { desc = "cd: pick directory" })

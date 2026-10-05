@@ -5,7 +5,17 @@ return {
     dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you prefer nvim-web-devicons
     ---@module 'render-markdown'
     ---@type render.md.UserConfig
-    opts = {},
+    opts = {
+        -- default icons are nerd fonts v3 material design (U+F0000+), which the
+        -- v2-patched SFMono Nerd Font doesn't have; use font awesome instead
+        checkbox = {
+            unchecked = { icon = '\u{f096} ' }, -- nf-fa-square_o
+            checked = { icon = '\u{f046} ' }, -- nf-fa-check_square_o
+            custom = {
+                todo = { raw = '[-]', rendered = '\u{f147} ', highlight = 'RenderMarkdownTodo' }, -- nf-fa-minus_square_o
+            },
+        },
+    },
 
     -- config = function()
     --     require('render-markdown').setup({

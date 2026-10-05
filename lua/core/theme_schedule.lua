@@ -31,8 +31,8 @@ local schedule = {
     { from = "05:00", theme = "rose-pine-dawn" },
     { from = "06:00", theme = "kanagawa-lotus" },
     { from = "07:00", theme = "retrobox" },
-    { from = "08:00", theme = "cyberdream" },
-    { from = "13:00", theme = "kanagawa-dragon" },
+    { from = "08:20", theme = "cyberdream" },
+    { from = "13:00", theme = "kanagawa-wave" },
     { from = "14:00", theme = "cyberdream" },
     { from = "16:00", theme = "fluoromachine" },
     { from = "17:00", theme = "rose-pine-moon" },
@@ -45,6 +45,30 @@ local schedule = {
     { from = "23:00", theme = "fluoromachine" },
     { from = "23:50", theme = "blue" },
 }
+
+-- Per-theme Neovide options. Themes not listed inherit `neovide_default`.
+-- Set `transparent = false` for themes whose colours wash out behind a
+-- translucent window; set `opacity` to override the transparency amount (0..1).
+local neovide_default = { transparent = true, opacity = 0.8, normal_opacity = 0.85 }
+local neovide_opts = {
+    peachpuff = { transparent = false },
+    blue      = { transparent = false },
+    retrobox  = { transparent = false },
+    oxocarbon = { transparent = false },
+}
+
+local function apply_neovide_opts(theme)
+    local o = neovide_opts[theme] or {}
+    local transparent = o.transparent
+    if transparent == nil then transparent = neovide_default.transparent end
+    if transparent then
+        vim.g.neovide_opacity = o.opacity or neovide_default.opacity
+        vim.g.neovide_normal_opacity = o.normal_opacity or neovide_default.normal_opacity
+    else
+        vim.g.neovide_opacity = 0.9
+        vim.g.neovide_normal_opacity = 0.95
+    end
+end
 
 local alacritty = require("core.extras.alacritty")
 
@@ -99,10 +123,11 @@ return {
             vim.cmd("colorscheme cyberdream")
         else
             -- `vim.o.background` is handled by the ColorScheme autocmd above.
+            apply_neovide_opts(theme)
             vim.cmd("colorscheme " .. theme)
+            vim.o.background = mode_of(theme)
         end
 
-        vim.o.background = mode_of(theme)
         vim.api.nvim_set_hl(0, 'DashboardHeader', { fg = dashboard_hl() })
     end,
 }

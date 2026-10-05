@@ -20,6 +20,8 @@ vim.keymap.set("n", "<leader>rv", vim.lsp.buf.rename,
 vim.keymap.set(
     "n",
     "<Tab>",
-    "<cmd>lua vim.lsp.buf.hover()<CR>",
+    function() vim.lsp.buf.hover({ border = "rounded" }) end,
     { unique = true, noremap = true, desc = "view hover action" }
 )
+
+vim.keymap.set("n", "<C-p>", "<C-i>", { noremap = true, desc = "jumplist forward" })

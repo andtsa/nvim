@@ -31,4 +31,4 @@ https://deepwiki.com/nvim-telescope/telescope.nvim/2.1-picker-system
 - a way to see all available commands/actions for my current context, and be able to search through them
 - ...
 
-
+- git history of file

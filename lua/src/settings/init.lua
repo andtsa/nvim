@@ -31,3 +31,5 @@ vim.api.nvim_create_autocmd("BufWritePre", {
         vim.lsp.buf.format()
     end,
 })
+
+vim.api.nvim_set_current_dir(vim.env.PWD)
