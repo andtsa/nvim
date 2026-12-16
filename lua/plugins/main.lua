@@ -18,6 +18,20 @@ return {
         "folke/snacks.nvim",
         priority = 1000,
         lazy = false,
+        keys = {
+            {
+                "|",
+                function()
+                    Snacks.explorer({
+                        -- centred float: tree on the left, preview on the right
+                        layout = { preset = "default", preview = true },
+                        auto_close = true,       -- close when focus leaves the float
+                        jump = { close = true }, -- close after opening a file
+                    })
+                end,
+                desc = "Floating file explorer (snacks)",
+            },
+        },
         ---@type snacks.Config
         opts = {
             -- your configuration comes here
