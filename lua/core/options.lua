@@ -3,8 +3,8 @@
 -- when using default file explorer, use tree mode
 vim.cmd("let g:netrw_liststyle = 3")
 
-vim.opt.number         = true -- Print the line number in front of each line
-vim.opt.relativenumber = true -- Show the line number relative to the line with the cursor in front of each line.
+vim.opt.number         = true  -- Print the line number in front of each line
+vim.opt.relativenumber = false -- Show the line number relative to the line with the cursor in front of each line.
 -- vim.opt.clipboard = "unnamedplus" -- uses the clipboard register for all operations except yank.
 
 vim.opt.syntax         = "on" -- When this option is set, the syntax with this name is loaded.
@@ -62,4 +62,3 @@ vim.filetype.add({
         sand = "sand",
     },
 })
-
