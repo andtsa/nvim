@@ -1,8 +1,54 @@
 # Documentation for this neovim configuration
-TODO
 
+Single config for every machine (macOS laptop, linux desktop). Machine
+differences are detected at startup rather than kept on separate branches:
+anything that depends on an optional tool or a local checkout is skipped when
+that tool is missing.
 
-https://deepwiki.com/nvim-telescope/telescope.nvim/2.1-picker-system
+## Requirements
+
+Required:
+
+- neovim >= 0.11 (uses `vim.lsp.config` / `vim.lsp.enable`)
+- `git` (bootstraps lazy.nvim and plugins)
+- a C compiler and `make` (treesitter parsers, LuaSnip's jsregexp)
+- [`tree-sitter` CLI](https://github.com/tree-sitter/tree-sitter) (nvim-treesitter `main` builds parsers with it)
+- [`fzf`](https://github.com/junegunn/fzf) (fzf-lua pickers)
+- [`fd`](https://github.com/sharkdp/fd) (`<leader>cd` / project pickers; `fdfind` on Debian/Ubuntu also works)
+- [`ripgrep`](https://github.com/BurntSushi/ripgrep) (`fs` live grep)
+- a [Nerd Font](https://www.nerdfonts.com) in the terminal (a v2-patched one is fine; see markdown.lua)
+
+Recommended:
+
+- `node`/`npm`: lets mason install `pyright` and `jsonls` (skipped otherwise)
+- `unzip`, `curl`/`wget`: mason downloads
+
+Optional, enabled automatically when present:
+
+| tool | enables |
+| --- | --- |
+| `fish` | used as `:terminal` / `:!` shell (else `$SHELL`) |
+| `R` | `r_language_server` (installed through mason), `Rscript` for `:RunFile` |
+| `texlab`, `jdtls` | LaTeX / Java LSP (not installed by mason; put them on `PATH`) |
+| `yazi` | yazi.nvim (`<leader>-`, `<leader>cw`, `<C-Up>`) |
+| `ghci` (with Tidal) | tidal.nvim; prefers `~/.ghcup/bin/ghci-9.6.4` |
+| `vscoqtop` | vscoq.nvim + Coqtail; prefers the Coq Platform app bundle on macOS |
+| `~/.local/opt/clangd/bin/clangd` | pinned clangd instead of mason's (see lsp.lua) |
+| `~/gowno/rsync.nvim` | local rsync.nvim fork (needs `cargo` to build) |
+| `$SAND_DIR` (default `~/proj/sand`) | sand treesitter parser + `sand-lsp`; `queries/sand/*.scm` symlink into it |
+| `~/.config/alacritty/alacritty.toml` with `# THEME = LIGHT` | light/dark theme variant in the terminal |
+| neovide | GUI settings in `lua/core/extras/neovide.lua`; `guifont` is set only on macOS |
+
+Run `:checkhealth` after first launch to see anything still missing.
+
+## Layout
+
+- `init.lua`: entrypoint
+- `lua/core/`: options, lazy bootstrap, theme schedule, neovide/alacritty extras
+- `lua/plugins/<category>/*.lua`: one lazy.nvim spec per file
+- `lua/src/`: own code: highlights, commands, settings, keymaps (loaded after plugins)
+- `lua/scripts/`: POSIX shell helpers for the fzf pickers
+
 
 
 ## Keymaps

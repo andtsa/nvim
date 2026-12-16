@@ -1,7 +1,10 @@
 vim.print(vim.g.neovide_version)
 
 -- Put anything you want to happen only in Neovide here
--- vim.o.guifont = "FiraCode Nerd Font Mono,SF Mono Nerd Font,Menlo:h12"
+-- macOS: pick the font here. Elsewhere, let neovide's own config.toml decide.
+if vim.fn.has("mac") == 1 then
+    vim.o.guifont = "FiraCode Nerd Font Mono,SF Mono Nerd Font,Menlo:h12"
+end
 
 vim.g.neovide_theme = "auto"
 

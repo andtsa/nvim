@@ -141,7 +141,7 @@ vim.keymap.set("n", "<leader>T", "<cmd>split<CR><cmd>terminal<CR>8<C-W>_a",
 
 -- open neovim settings
 vim.keymap.set("n", "<leader>nedit", function()
-    local nconf_path = vim.fn.expand("~/.config/nvim/")
+    local nconf_path = vim.fn.stdpath("config")
     vim.api.nvim_set_current_dir(nconf_path)
 end, { noremap = true, unique = true, silent = false, desc = "open nvim config directory" })
 
@@ -162,7 +162,7 @@ vim.keymap.set(
 vim.keymap.set(
     "n",
     "<leader>oc",
-    "<cmd>!open \"%\"<CR>",
+    function() vim.ui.open(vim.fn.expand("%:p")) end,
     {
         unique = true,
         noremap = true,

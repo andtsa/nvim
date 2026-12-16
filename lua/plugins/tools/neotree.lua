@@ -103,7 +103,7 @@ return {
                     local node = state.tree:get_node()
                     local path = node:get_id()
                     -- macOs: open file in default application in the background.
-                    vim.fn.jobstart({ "open", path }, { detach = true })
+                    vim.ui.open(path) -- `open` on macOS, xdg-open on linux
                 end,
                 fzf_files = function()
                     require("fzf-lua").files()

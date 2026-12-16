@@ -1,22 +1,35 @@
+-- sand: own language. The grammar lives in a local checkout ($SAND_DIR,
+-- default ~/proj/sand); everything here is a no-op if that isn't present.
+local sand_dir = vim.fn.expand(vim.env.SAND_DIR or "~/proj/sand") .. "/"
+if vim.fn.isdirectory(sand_dir .. "treesitter") == 0 then
+    return
+end
+local queries = vim.fn.stdpath("config") .. "/queries/sand/"
+
 -- register filetype -> language
 vim.treesitter.language.register('sand', { 'sand' })
 
+local function register_parser()
+    require('nvim-treesitter.parsers').sand = {
+        install_info = {
+            path = sand_dir,
+            location = 'treesitter',  -- parser is in a subdirectory of the repo
+            generate = false,         -- repo ships a pre-generated src/parser.c
+            generate_from_json = false,
+            queries = queries,        -- also install queries from this directory
+        },
+    }
+end
+
 -- register parser source so :TSInstall / TSUpdate work
-require('nvim-treesitter.parsers').sand = {
-    install_info = {
-        path = '/Users/andtsa/proj/sand/',
-        location = 'treesitter',
-        generate = false,
-        generate_from_json = false,
-        queries = '/Users/andtsa/.config/nvim/queries/sand/',
-    },
-}
+register_parser()
 
 
 vim.api.nvim_create_autocmd({ "FileType" }, {
     pattern = "sand",
     callback = function()
-        vim.treesitter.start()
+        -- parser may not be built yet (:TSInstall sand)
+        if not pcall(vim.treesitter.start) then return end
 
         -- treesitter-based indentation (reads queries/sand/indents.scm).
         -- On nvim-treesitter `main` this is opt-in per buffer; it is NOT enabled
@@ -25,7 +38,6 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
 
         -- vim.lsp.start({
         --     name = "sand",
-        --     cmd = { "/Users/andtsa/proj/sand/target/debug/lsp" },
         --     root_dir = vim.fn.getcwd(),
         -- })
     end
@@ -33,18 +45,5 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
 
 vim.api.nvim_create_autocmd('User', {
     pattern = 'TSUpdate',
-    callback = function()
-        require('nvim-treesitter.parsers').sand = {
-            install_info = {
-                path = '/Users/andtsa/proj/sand/',
-                -- revision = 'HEAD', -- commit hash for revision to check out; HEAD if missing
-                -- optional entries:
-                -- branch = 'develop', -- only needed if different from default branch
-                location = 'treesitter',                              -- only needed if the parser is in subdirectory of a "monorepo"
-                generate = false,                                     -- only needed if repo does not contain pre-generated `src/parser.c`
-                generate_from_json = false,                           -- only needed if repo does not contain `src/grammar.json` either
-                queries = '/Users/andtsa/.config/nvim/queries/sand/', -- also install queries from given directory
-            },
-        }
-    end
+    callback = register_parser,
 })

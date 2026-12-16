@@ -1,1 +1,1 @@
-/Users/andtsa/proj/sand/treesitter/queries/rainbow-delimiters.scm
+../../../../proj/sand/treesitter/queries/rainbow-delimiters.scm

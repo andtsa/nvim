@@ -10,16 +10,16 @@ vim.api.nvim_create_user_command("RunFile", function()
         lua = "lua",
         py  = "python3",
         rs  = "cargo run",
-        sh  = "zsh",
+        sh  = vim.fn.executable("zsh") == 1 and "zsh" or "sh",
         js  = "node",
-        r   = "/usr/local/bin/Rscript",
-        R   = "/usr/local/bin/Rscript"
+        r   = "Rscript",
+        R   = "Rscript",
     }
 
     local cmd = commands[ext]
 
     if cmd then
-        vim.cmd("!" .. cmd .. " " .. file)
+        vim.cmd("!" .. cmd .. " " .. vim.fn.shellescape(file))
     else
         print("No run command configured for ." .. ext .. " files")
     end

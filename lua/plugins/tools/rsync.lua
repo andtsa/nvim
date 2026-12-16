@@ -1,6 +1,8 @@
 return {
     'OscarCreator/rsync.nvim',
-    dir = "~/gowno/rsync.nvim",
+    -- local fork; only enabled on machines that have the checkout
+    dir = vim.fn.expand("~/gowno/rsync.nvim"),
+    enabled = vim.fn.isdirectory(vim.fn.expand("~/gowno/rsync.nvim")) == 1,
     build = 'make',
     dependencies = 'nvim-lua/plenary.nvim',
     opts = {

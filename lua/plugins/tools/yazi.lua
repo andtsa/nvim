@@ -2,6 +2,7 @@
 return {
     "mikavilpas/yazi.nvim",
     event = "VeryLazy",
+    cond = vim.fn.executable("yazi") == 1, -- needs the yazi file manager
     dependencies = {
         -- check the installation instructions at
         -- https://github.com/folke/snacks.nvim

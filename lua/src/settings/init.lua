@@ -32,4 +32,8 @@ vim.api.nvim_create_autocmd("BufWritePre", {
     end,
 })
 
-vim.api.nvim_set_current_dir(vim.env.PWD)
+-- start in the directory nvim was launched from (undoes the neovide `cd ~`
+-- when launched from a shell). $PWD is unset when launched from a GUI.
+if vim.env.PWD and vim.fn.isdirectory(vim.env.PWD) == 1 then
+    vim.api.nvim_set_current_dir(vim.env.PWD)
+end

@@ -1,11 +1,19 @@
+-- prefer the ghcup-pinned ghci that has Tidal installed, else whatever ghci is on PATH
+local ghci = vim.fn.expand("~/.ghcup/bin/ghci-9.6.4")
+if vim.fn.executable(ghci) == 0 then ghci = "ghci" end
+
+local sclang = "/Applications/SuperCollider.app/Contents/MacOS/sclang"
+if vim.fn.executable(sclang) == 0 then sclang = "sclang" end
+
 return {
     "grddavies/tidal.nvim",
+    cond = vim.fn.executable(ghci) == 1,
     opts = {
         --- Configure TidalLaunch command
         boot = {
             tidal = {
                 --- Command to launch ghci with tidal installation
-                cmd = "/Users/andtsa/.ghcup/bin/ghci-9.6.4",
+                cmd = ghci,
                 args = {
                     "-v0",
                 },
@@ -15,7 +23,7 @@ return {
             },
             sclang = {
                 --- Command to launch SuperCollider
-                cmd = "/Applications/SuperCollider.app/Contents/MacOS/sclang",
+                cmd = sclang,
                 args = {},
                 --- SuperCollider boot file
                 file = vim.api.nvim_get_runtime_file("bootfiles/BootSuperDirt.scd", false)[1],

@@ -13,8 +13,15 @@ return {
 
         -- 2) Configure mason-lspconfig (install required servers)
         local mason_lspconfig = require("mason-lspconfig")
+        -- only ask mason for servers whose toolchain is present, so a fresh
+        -- machine without node or R doesn't spam install errors
+        local has = function(bin) return vim.fn.executable(bin) == 1 end
+        local ensure = { "lua_ls", "clangd" }
+        if has("npm") then vim.list_extend(ensure, { "jsonls", "pyright" }) end
+        if has("R") then table.insert(ensure, "r_language_server") end
+
         mason_lspconfig.setup({
-            ensure_installed = { "lua_ls", "jsonls", "pyright", "clangd" },
+            ensure_installed = ensure,
             automatic_installation = true,
             automatic_enable = false, -- disable deprecated vim.lsp.enable() calls
         })
@@ -26,7 +33,7 @@ return {
         vim.lsp.config["jdtls"] = {
             capabilities = capabilities,
         }
-        vim.lsp.enable("jdtls")
+        if has("jdtls") then vim.lsp.enable("jdtls") end
 
         -- 5) Lua language server + stylua formatting
         vim.lsp.config["lua_ls"] = {
@@ -48,12 +55,12 @@ return {
                 ["textDocument/publishDiagnostics"] = function() end,
             },
         }
-        vim.lsp.enable("r_language_server")
+        if has("R") then vim.lsp.enable("r_language_server") end
 
         vim.lsp.enable("pyright")
 
-        vim.lsp.config["texlab"] = {}
-        vim.lsp.enable("texlab")
+        -- not installed by mason; only enabled if already on PATH
+        if has("texlab") then vim.lsp.enable("texlab") end
 
         -- clangd is pinned to a fixed binary rather than mason's, so that the CERN
         -- FESA projects -- which depend on a hand-generated compile_commands.json --
@@ -88,14 +95,16 @@ return {
         }
         vim.lsp.enable("clangd")
 
-        vim.lsp.config["sand"] = {
-            -- cmd = { "/Users/andtsa/proj/sand/lsp_wrapper.sh" },
-            cmd = { "/Users/andtsa/proj/sand/target/debug/sand-lsp" },
-            filetypes = { "sand" },
-            root_markers = { "sand.toml" },
-        }
-
-        vim.lsp.enable("sand")
+        -- sand: own language, LSP built from a local checkout ($SAND_DIR, default ~/proj/sand)
+        local sand_lsp = vim.fn.expand(vim.env.SAND_DIR or "~/proj/sand") .. "/target/debug/sand-lsp"
+        if has(sand_lsp) then
+            vim.lsp.config["sand"] = {
+                cmd = { sand_lsp },
+                filetypes = { "sand" },
+                root_markers = { "sand.toml" },
+            }
+            vim.lsp.enable("sand")
+        end
 
         -- format on save + inlay hints on attach
         local attach_grp = vim.api.nvim_create_augroup("UserLspAttach", { clear = true })

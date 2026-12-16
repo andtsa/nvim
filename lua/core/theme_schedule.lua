@@ -3,6 +3,8 @@
 -- `variants` maps each theme to its light and dark counterparts. The terminal
 -- uses these to pick a readable variant when its background doesn't match the
 -- scheduled theme. Omit a side (light/dark) if the theme has no such variant.
+-- Themes that are their own light *and* dark variant set `mode` explicitly,
+-- so their background doesn't depend on table iteration order.
 --
 -- `schedule` lists one theme per time slot, applied from `from` until the next
 -- entry's time (the last entry wraps past midnight). Neovide uses the scheduled
@@ -15,12 +17,12 @@ local variants = {
     ["cyberdream"]       = { light = "cyberdream-light", dark = "cyberdream" },
     ["cyberdream-light"] = { light = "cyberdream-light", dark = "cyberdream" },
     ["evening"]          = { light = "evergarden-summer", dark = "evening" },
-    ["retrobox"]         = { light = "retrobox", dark = "retrobox" },
+    ["retrobox"]         = { light = "retrobox", dark = "retrobox", mode = "dark" },
     ["rose-pine-moon"]   = { light = "rose-pine-dawn", dark = "rose-pine-moon" },
     ["rose-pine-dawn"]   = { light = "rose-pine-dawn", dark = "rose-pine-moon" },
-    ["peachpuff"]        = { light = "peachpuff", dark = "peachpuff" },
-    ["oxocarbon"]        = { light = "oxocarbon", dark = "oxocarbon" },
-    ["blue"]             = { light = "blue", dark = "blue" },
+    ["peachpuff"]        = { light = "peachpuff", dark = "peachpuff", mode = "light" },
+    ["oxocarbon"]        = { light = "oxocarbon", dark = "oxocarbon", mode = "dark" },
+    ["blue"]             = { light = "blue", dark = "blue", mode = "dark" },
     ["midnight"]         = { light = "morning", dark = "midnight" },
 }
 
@@ -84,6 +86,8 @@ end
 
 -- Returns "light"/"dark" for a theme by finding which side of `variants` it is, nil if unknown.
 local function mode_of(theme)
+    local own = variants[theme]
+    if own and own.mode then return own.mode end
     for _, v in pairs(variants) do
         if v.dark == theme then return "dark" end
         if v.light == theme then return "light" end

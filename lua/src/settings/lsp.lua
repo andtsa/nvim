@@ -49,4 +49,4 @@ vim.diagnostic.config({
     float = { border = "rounded" },
 })
 
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.buf.hover({ border = "rounded" })
+-- hover border is passed directly in the <Tab> keymap (src/keymaps/lsp.lua)

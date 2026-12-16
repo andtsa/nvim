@@ -52,7 +52,10 @@ vim.opt.colorcolumn    = "93"
 vim.o.completeopt      = "menuone,noinsert,noselect"
 vim.o.sessionoptions   = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
-vim.o.shell            = "fish"
+-- use fish for :terminal / :! when available, otherwise keep $SHELL
+if vim.fn.executable("fish") == 1 then
+    vim.o.shell = "fish"
+end
 
 -- instant configs
 vim.g.instant_username = "sand"

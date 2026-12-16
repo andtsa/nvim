@@ -1,1 +1,1 @@
-/Users/andtsa/proj/sand/treesitter/queries/indents.scm
+../../../../proj/sand/treesitter/queries/indents.scm

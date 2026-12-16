@@ -1,6 +1,11 @@
+-- Coq Platform's app bundle on macOS, otherwise vscoqtop on PATH (opam, distro package)
+local vscoqtop = "/Applications/Coq-Platform~8.20~2025.01.app/Contents/Resources/bin/vscoqtop"
+if vim.fn.executable(vscoqtop) == 0 then vscoqtop = "vscoqtop" end
+
 return {
     'tomtomjhj/vscoq.nvim',
     ft = 'coq',
+    cond = vim.fn.executable(vscoqtop) == 1,
     dependencies = {
         'neovim/nvim-lspconfig',
         'whonore/Coqtail',
@@ -22,7 +27,7 @@ return {
             },
         },
         lsp = {
-            cmd = { "/Applications/Coq-Platform~8.20~2025.01.app/Contents/Resources/bin/vscoqtop" },
+            cmd = { vscoqtop },
             trace = "verbose"
         }
     }

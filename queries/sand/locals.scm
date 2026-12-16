@@ -1,1 +1,1 @@
-/Users/andtsa/proj/sand/treesitter/queries/locals.scm
+../../../../proj/sand/treesitter/queries/locals.scm
