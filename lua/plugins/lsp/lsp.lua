@@ -14,7 +14,7 @@ return {
         -- 2) Configure mason-lspconfig (install required servers)
         local mason_lspconfig = require("mason-lspconfig")
         mason_lspconfig.setup({
-            ensure_installed = { "lua_ls", "jsonls", "pyright", "r_language_server", "clangd" },
+            ensure_installed = { "lua_ls", "jsonls", "pyright", "clangd" },
             automatic_installation = true,
             automatic_enable = false, -- disable deprecated vim.lsp.enable() calls
         })
@@ -55,7 +55,37 @@ return {
         vim.lsp.config["texlab"] = {}
         vim.lsp.enable("texlab")
 
-        vim.lsp.config["clangd"] = {}
+        -- clangd is pinned to a fixed binary rather than mason's, so that the CERN
+        -- FESA projects -- which depend on a hand-generated compile_commands.json --
+        -- do not break when mason updates clangd underneath them.
+        local pinned_clangd = vim.fn.expand("~/.local/opt/clangd/bin/clangd")
+        vim.lsp.config["clangd"] = {
+            capabilities = capabilities,
+            cmd = {
+                vim.uv.fs_stat(pinned_clangd) and pinned_clangd or "clangd",
+                "--background-index",
+                "--clang-tidy=false",
+                "--header-insertion=never",
+                "--completion-style=detailed",
+                "--pch-storage=memory",
+            },
+            -- The LspAttach autocmd below formats on save for any server advertising
+            -- documentFormattingProvider. clangd always advertises it, and falls back
+            -- to LLVM style when the project has no .clang-format -- which would
+            -- silently reformat entire files in projects that do not use clang-format,
+            -- such as the CERN QPS/FESA repos. Only offer formatting where the project
+            -- has opted in by committing a .clang-format.
+            on_attach = function(client, bufnr)
+                local found = vim.fs.find(".clang-format", {
+                    upward = true,
+                    path = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)),
+                })
+                if #found == 0 then
+                    client.server_capabilities.documentFormattingProvider = false
+                    client.server_capabilities.documentRangeFormattingProvider = false
+                end
+            end,
+        }
         vim.lsp.enable("clangd")
 
         vim.lsp.config["sand"] = {

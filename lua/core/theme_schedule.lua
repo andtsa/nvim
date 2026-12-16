@@ -85,8 +85,8 @@ end
 -- Returns "light"/"dark" for a theme by finding which side of `variants` it is, nil if unknown.
 local function mode_of(theme)
     for _, v in pairs(variants) do
-        if v.light == theme then return "light" end
         if v.dark == theme then return "dark" end
+        if v.light == theme then return "light" end
     end
 end
 
