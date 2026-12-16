@@ -71,7 +71,14 @@ ssh lxplus
 git clone <this repo> ~/.config/nvim        # later: git -C ~/.config/nvim pull
 NVIM_OFFLINE=0 nvim --headless "+Lazy! restore" +qa          # plugins at lazy-lock.json
 NVIM_OFFLINE=0 nvim --headless "+MasonInstall lua-language-server clangd ruff" +qa
+# treesitter parsers: needs the tree-sitter CLI, built from source because the
+# prebuilt one (mason, GitHub, npm) needs glibc >= 2.39 and EL9 has 2.34
+CARGO_HOME=/tmp/$USER-cargo cargo install --locked --root ~/.local tree-sitter-cli
+NVIM_OFFLINE=0 nvim --headless +TSInstallMissing +qa
 ```
+
+The CLI lands in `~/.local/bin`, on AFS, so it is also usable on other EL9 hosts.
+Parsers are compiled with `gcc` into `~/.local/share/nvim/site/parser`.
 
 `nvim` and `fzf` are expected in `~/.local/bin` (on AFS, so on every host).
 `fd`, `rg`, `git`, `gcc` and `make` come from the system.
