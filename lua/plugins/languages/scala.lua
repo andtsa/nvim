@@ -1,6 +1,8 @@
 return {
     "scalameta/nvim-metals",
     ft = { "scala", "sbt", "java" },
+    -- metals downloads its server (via coursier) on first attach
+    cond = not require("core.host").offline,
     opts = function()
         local metals_config = require("metals").bare_config()
         metals_config.on_attach = function(client, bufnr)

@@ -41,6 +41,41 @@ Optional, enabled automatically when present:
 
 Run `:checkhealth` after first launch to see anything still missing.
 
+## Offline machines and network homes
+
+`lua/core/host.lua` detects two conditions at startup:
+
+- **Offline** (e.g. the CERN Technical Network). Nothing is downloaded: lazy
+  does not clone missing plugins, mason installs nothing, nvim-metals is
+  disabled. If lazy.nvim itself is missing, nvim starts plain, with core
+  options and keymaps only. Detected by one TCP connect to github.com, cached
+  per host for a day. Force it with `NVIM_OFFLINE=1` (or `=0`).
+- **Network home** (AFS, NFS, SMB, FUSE). Swap, undo, shada, logs and the Lua
+  bytecode cache go to local disk instead: `$NVIM_LOCAL_DIR`, else
+  `/opt/$USER/nvim` if `/opt/$USER` is writable, else `/var/tmp/$USER-nvim`.
+  Writes there are local, and they keep working after an AFS token expires.
+  Plugins and mason servers stay in `~/.local/share/nvim`.
+
+Python without `node` (pyright needs it) falls back to `ruff`. Like clangd,
+ruff only formats on save in projects that configure it (`ruff.toml`,
+`.ruff.toml` or `[tool.ruff]` in `pyproject.toml`).
+
+### Provisioning an offline AFS host (CERN TN VM)
+
+The VM has the same AFS home as lxplus, and lxplus runs the same OS family
+(EL9) with internet access. So install everything from lxplus and the VM
+sees it straight away:
+
+```sh
+ssh lxplus
+git clone <this repo> ~/.config/nvim        # later: git -C ~/.config/nvim pull
+NVIM_OFFLINE=0 nvim --headless "+Lazy! restore" +qa          # plugins at lazy-lock.json
+NVIM_OFFLINE=0 nvim --headless "+MasonInstall lua-language-server clangd ruff" +qa
+```
+
+`nvim` and `fzf` are expected in `~/.local/bin` (on AFS, so on every host).
+`fd`, `rg`, `git`, `gcc` and `make` come from the system.
+
 ## Layout
 
 - `init.lua`: entrypoint

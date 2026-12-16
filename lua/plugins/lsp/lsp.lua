@@ -16,18 +16,44 @@ return {
         -- only ask mason for servers whose toolchain is present, so a fresh
         -- machine without node or R doesn't spam install errors
         local has = function(bin) return vim.fn.executable(bin) == 1 end
-        local ensure = { "lua_ls", "clangd" }
-        if has("npm") then vim.list_extend(ensure, { "jsonls", "pyright" }) end
-        if has("R") then table.insert(ensure, "r_language_server") end
+        -- offline: use only what is already installed (no registry refresh)
+        local offline = require("core.host").offline
+        local ensure = {}
+        if not offline then
+            ensure = { "lua_ls", "clangd" }
+            if has("npm") then vim.list_extend(ensure, { "jsonls", "pyright" }) end
+            if has("R") then table.insert(ensure, "r_language_server") end
+        end
 
         mason_lspconfig.setup({
             ensure_installed = ensure,
-            automatic_installation = true,
+            automatic_installation = not offline,
             automatic_enable = false, -- disable deprecated vim.lsp.enable() calls
         })
 
         -- 3) Load lspconfig and capabilities
         local capabilities = require("cmp_nvim_lsp").default_capabilities()
+
+        -- The LspAttach autocmd below formats on save for any server advertising
+        -- documentFormattingProvider. Formatters with a built-in default style
+        -- (clangd: LLVM, ruff: black-like) would silently reformat whole files in
+        -- projects that don't use them -- such as the CERN QPS/FESA repos. This
+        -- on_attach only keeps formatting where `opted_in(dir)` finds the project's
+        -- own formatter config.
+        local function format_only_if(opted_in)
+            return function(client, bufnr)
+                local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+                if not opted_in(dir) then
+                    client.server_capabilities.documentFormattingProvider = false
+                    client.server_capabilities.documentRangeFormattingProvider = false
+                end
+            end
+        end
+        local function has_file(names)
+            return function(dir)
+                return #vim.fs.find(names, { upward = true, path = dir }) > 0
+            end
+        end
 
         -- 4) Special-case jdtls
         vim.lsp.config["jdtls"] = {
@@ -57,7 +83,24 @@ return {
         }
         if has("R") then vim.lsp.enable("r_language_server") end
 
-        vim.lsp.enable("pyright")
+        -- python: pyright needs node at runtime. Without it (e.g. CERN TN VMs) fall
+        -- back to ruff, a single static binary (lint + format, no type checking).
+        if has("node") then
+            vim.lsp.enable("pyright")
+        elseif has("ruff") then
+            vim.lsp.config["ruff"] = {
+                on_attach = format_only_if(function(dir)
+                    if has_file({ "ruff.toml", ".ruff.toml" })(dir) then return true end
+                    local pyproject = vim.fs.find("pyproject.toml", { upward = true, path = dir })[1]
+                    if not pyproject then return false end
+                    local f = io.open(pyproject)
+                    local text = f and f:read("*a") or ""
+                    if f then f:close() end
+                    return text:find("[tool.ruff", 1, true) ~= nil
+                end),
+            }
+            vim.lsp.enable("ruff")
+        end
 
         -- not installed by mason; only enabled if already on PATH
         if has("texlab") then vim.lsp.enable("texlab") end
@@ -76,22 +119,8 @@ return {
                 "--completion-style=detailed",
                 "--pch-storage=memory",
             },
-            -- The LspAttach autocmd below formats on save for any server advertising
-            -- documentFormattingProvider. clangd always advertises it, and falls back
-            -- to LLVM style when the project has no .clang-format -- which would
-            -- silently reformat entire files in projects that do not use clang-format,
-            -- such as the CERN QPS/FESA repos. Only offer formatting where the project
-            -- has opted in by committing a .clang-format.
-            on_attach = function(client, bufnr)
-                local found = vim.fs.find(".clang-format", {
-                    upward = true,
-                    path = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)),
-                })
-                if #found == 0 then
-                    client.server_capabilities.documentFormattingProvider = false
-                    client.server_capabilities.documentRangeFormattingProvider = false
-                end
-            end,
+            -- only format where the project committed a .clang-format (see above)
+            on_attach = format_only_if(has_file({ ".clang-format" })),
         }
         vim.lsp.enable("clangd")
 
